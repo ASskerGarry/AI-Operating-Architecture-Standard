@@ -1,7 +1,7 @@
 # AI-OS MCP Server
 
 Document ID: DOC-PLAT-005
-Version: 1.1.0
+Version: 1.1.1
 Status: Active
 Layer: Platform
 Document Type: Platform Asset
@@ -76,7 +76,7 @@ separate review).
 
 Claude Desktop / Claude Code (`.mcp.json` or `claude_desktop_config.json`):
 
-Installed from PyPI:
+Planned PyPI configuration. Use the clone below until publication, ownership and artifact integrity are verified:
 
 ```json
 {
@@ -127,12 +127,12 @@ handoff itself remains out of this server's scope.
 
 | Field          | Value              |
 | -------------- | ------------------ |
-| Version        | 1.1.0              |
+| Version        | 1.1.1              |
 | Status         | Active             |
 | Owner          | AI-OS Architecture |
-| Last Updated   | 2026-07-20         |
+| Last Updated   | 2026-12-23 |
 | Created date   | 2026-07-14         |
-| Change Summary | Distribution: PyPI packaging, official MCP registry manifest, flexible document-root resolution |
+| Change Summary | Distinguish packaging plans from verified distribution |
 
 ---
 

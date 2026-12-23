@@ -128,26 +128,14 @@ def main():
             sys.exit(3)  # distinct exit code: not configured
         model = DEFAULT_MODELS[args.provider]
         system = system_prompt(args.provider)
-        responses, errors = {}, 0
+        responses = {}
         for i, c in enumerate(cases, 1):
             try:
                 responses[c["id"]] = ASK[args.provider](system, c["input"], key, model)
             except Exception as exc:
-                errors += 1
-                responses[c["id"]] = f"[RECORDING ERROR: {exc}]"
-                # A failure on the very first case is systemic (auth, billing,
-                # bad model id) — stop instead of repeating it 35 times.
-                if i == 1:
-                    print(f"  [1/{len(cases)}] {c['id']} FAILED: {exc}", flush=True)
-                    print(f"SYSTEMIC ERROR on the first case ({args.provider}, "
-                          f"model={model}) — aborting. Fix the cause above, then re-run.",
-                          flush=True)
-                    sys.exit(4)
+                print(f"Recording failed at case {i} ({type(exc).__name__}).", flush=True)
+                sys.exit(4)
             print(f"  [{i}/{len(cases)}] {c['id']}", flush=True)
-        if errors:
-            print(f"WARNING: {errors} case(s) failed to record — they will "
-                  "score as failures, which is intended (an unreachable model "
-                  "is a regression).")
 
     with open(args.output, "w", encoding="utf-8") as fh:
         json.dump(responses, fh, indent=2, ensure_ascii=False)

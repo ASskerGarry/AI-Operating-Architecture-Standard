@@ -446,3 +446,15 @@ Owner: AI-OS Architecture
 - Files: `server.json` (new), `pyproject.toml` (new), `Knowledge_Base/aios_mcp_server.py`, `Knowledge_Base/mcp_publication/submission.md` (new), `04_Platforms/AIOS_MCP_Server.md`, `README.md`, `01_Architecture/AI-OS_Document_Registry.md`, `Change_Log_day.md`
 - Result: Manifest validated against the official schema fetched from modelcontextprotocol.io (required fields name/description/version and package registryType/identifier/transport all present). Wheel builds cleanly and contains exactly one module — no duplicated source. All four root-resolution modes verified end-to-end, including the installed-outside-the-repo case, which exits with the actionable message instead of serving nothing. Registry v1.16.1; DOC-PLAT-005 → 1.1.0; README → 1.3.6. Remaining work is owner-side and cannot be automated: PyPI account + upload, then `mcp-publisher login github && publish`.
 - Status: done
+
+## 2026-12-23
+
+### Evaluation integrity and distribution metadata
+- Change: Separate explicit reference scoring from complete candidate runs. Add offline regression tests and label CI output. Align MCP identity, Claude skill status and registry. Prefer source checkout until distribution is verified.
+- Files: Knowledge_Base/behavior_eval/{run_behavior_eval.py,test_integrity.py}, Knowledge_Base/aios_mcp_server.py, .github/{workflows/behavior_eval.yml,copilot-instructions.md}, README.md, 01_Architecture/AI-OS_Document_Registry.md, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md, 04_Platforms/{Claude_Adapter.md,AIOS_MCP_Server.md}.
+- Rollback: revert this change set together. Do not treat reference scores as evidence of model performance.
+
+### Live scoring safeguards
+- Change: Fail on incomplete provider recordings and legacy error markers. Preserve pipeline failure codes and separate candidate and reference comparisons.
+- Files: Knowledge_Base/behavior_eval/{record_live.py,run_behavior_eval.py,compare_eval.py,test_integrity.py}, .github/workflows/{behavior_eval.yml,behavior_eval_live.yml}, .github/copilot-instructions.md, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md.
+- Validation: offline provider stub, negative scorer tests and pipeline simulation. No provider credentials needed.
