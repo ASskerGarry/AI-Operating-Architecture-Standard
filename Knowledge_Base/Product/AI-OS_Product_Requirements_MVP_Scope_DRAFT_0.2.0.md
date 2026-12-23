@@ -1,24 +1,26 @@
 # AI-OS — Product Requirements & MVP Scope
 
-Document ID: TBD — assign only after approval and registry reservation  
-Version: 0.1.1  
-Status: Draft  
-Layer: Product Specification (proposed; must map to a canonical AI-OS layer before registration)  
-Document Type: Specification (proposed)  
-Owner: AI-OS Product  
-Last Updated: 2026-11-24
+- Document ID: TBD — assign only after approval and registry reservation
+- Version: 0.2.0
+- Status: Draft
+- Layer: Product Specification (proposed; must map to a canonical AI-OS layer before registration)
+- Document Type: Specification (proposed)
+- Owner: AI-OS Product
+- Last Updated: 2026-12-23
 
 ---
 
 ## 1. Purpose
 
-Define the product requirements and the first deliverable scope for turning the existing AI-OS repository into a bilingual digital product: public documentation portal, authenticated private features, mobile-first web experience, and AI Chat capability.
+Define a bilingual services website and documentation portal for AI-OS. Buyers can compare three offers, inspect a synthetic example and prepare a brief. The complete MVP also requires authenticated private features, mobile-first navigation and grounded AI Chat.
+
+[Product Strategy v1.0.0](Product_Strategy.md) · [Bilingual service catalog v1.0.0](Service_Catalog.md)
 
 This document is a Phase 2 working specification. It does not authorize implementation, changes to canonical AI-OS standards, deployments, publication, or mobile store submissions.
 
 ## 2. Product Vision
 
-Provide a reliable, accessible bilingual portal for public AI-OS adopters and internal/project users to understand AI-OS, navigate its architecture, discover/read authoritative documents, and use an AI Chat assistant grounded in repository content. The product combines a public portal with authenticated private features.
+Offer a direct path from a business problem to a scoped, human-reviewed quote. Keep the open standard available without purchase or registration. Provide a reliable, accessible bilingual portal for public AI-OS adopters and internal/project users to understand AI-OS, navigate its architecture, discover/read authoritative documents, and use an AI Chat assistant grounded in repository content. The product combines a public portal with authenticated private features.
 
 The repository remains the canonical source of truth. The product is a presentation and access layer, not a replacement governance system.
 
@@ -37,6 +39,12 @@ The following are confirmed in the inspected repository (main, inspected head 77
 
 These are audit-time observations, not a guarantee that the repository has not changed since the inspected commit.
 
+### 2026-12-23 update
+
+- Technical baseline [75513e6](https://github.com/ASskerGarry/AI-Operating-Architecture-Standard/commit/75513e6d94a10c7dee04b4164f32635cf979fe3d) includes run-bound evaluation checks. Reference CI is evidence about fixtures only.
+- A private, rule-based walkthrough exists for 20 synthetic SKUs. It supports the editorial experiment. It does not demonstrate demand, time savings, model quality or readiness for sales.
+- The three services are the initial commercial direction. Prices, public availability, lead handling and dates are unconfirmed.
+
 ## 4. Target Users
 
 ### Primary audiences
@@ -46,7 +54,16 @@ These are audit-time observations, not a guarantee that the repository has not c
 3. Teams evaluating AI governance — need a clear explanation of the standard and access to authoritative documentation.
 4. Existing AI-OS adopters — need to locate the right source document, check whether it is Active or Draft, and open its canonical GitHub location.
 
+### Service buyers
+
+- Team leads investigating inconsistent responses in an existing workflow (SVC-01).
+- Operations and support managers seeking a source-backed assistant (SVC-02).
+- Store owners, catalog editors and agencies verifying product claims (SVC-03).
+
 ### User needs
+
+- Compare deliverables, exclusions and pricing basis without providing contact details.
+- Decide whether an example fits the problem and prepare a minimal brief.
 
 - Understand what AI-OS is and what it is not.
 - Browse all seven architecture layers.
@@ -72,11 +89,22 @@ A visitor reads a document and can identify its ID, version, status, owner, sour
 ### UJ-05 — Use on mobile
 A visitor opens the same Web product on a phone and can browse, search, and read documents with a touch-friendly responsive interface. Native mobile apps are a later phase.
 
+### UJ-06 — Choose a service
+From Home, select Services, compare the three offers in either language, inspect one example, see its acceptance conditions and choose the matching brief.
+
+### UJ-07 — Prepare a brief
+Select a service, enter a synthetic goal, allowed scope and success test, then preview, edit, copy or export the brief on the device. Clear the draft or leave. No data is sent and no quote is implied.
+
+### UJ-08 — Request a quote after activation
+Only after a separate release decision, review a minimal summary, the destination and privacy terms. Explicitly choose to submit. A human assesses the request and prepares a quote. Declining consent or a failed submission must not create a receipt. This journey is disabled during validation.
+
 ## 6. MVP Scope
 
 ### 6.1 Website MVP — Required
 
-- Public home / product overview.
+- Home with two primary paths, Services and Standard. Public access at release remains subject to owner approval.
+- Service index and one bilingual page per offer. Each includes a synthetic example and a local brief action.
+- Quote-based pricing explanation. The site must explain why scope changes the quote and distinguish free resources from paid custom work.
 - Seven-layer navigation, including Memory.
 - Layer overview pages.
 - Official document catalogue driven from a defined content model based on the Document Registry.
@@ -94,6 +122,7 @@ A visitor opens the same Web product on a phone and can browse, search, and read
 The first release SHALL be a responsive, mobile-first Web experience. Native Android/iOS applications are planned for a later phase, subject to architecture and product validation.
 
 Required mobile journeys:
+- Compare service cards, inspect examples and complete the brief without horizontal scrolling.
 - Browse layers.
 - Search and filter documents.
 - Read document content.
@@ -124,12 +153,33 @@ PWA installation and Offline Mode are open research items for Phase 3; they are 
 - Draft documents must be visibly distinguished from Active content.
 - Any derived search index or cache must be reproducible from repository data and safely refreshable.
 
+### 6.6 Services and monetization
+
+The first release model is a one-time quote for a defined scope. Open documents and synthetic samples stay free. Service pricing is based on the unit specified in the [catalog](Service_Catalog.md). No price is a firm offer until a human approves a written scope. Customer-specific terms and internal cost assumptions must stay outside this repository.
+
+| Stage | Allowed journey | Release condition |
+|---|---|---|
+| Private validation | Compare offers → example → local brief → preview or export | Synthetic inputs only. No outbound request, payment, tracking or account needed. |
+| Services launch | Explicit inquiry → fit review → private quote → acceptance or decline | Separate owner activation after the service, privacy, delivery and access checks below. |
+| Later commerce | Paid downloads, checkout or recurring billing | Separate commercial decision and technical review. |
+
+Service inquiries require a dedicated private intake boundary. Keep the portal, AI Chat and stdio MCP read-only. Never send personal or commercial information to a public issue, repository, third-party form, analytics system or model by default. AI Chat must not submit briefs or commit to a price.
+
+### 6.7 Navigation and traceability
+
+Use locale-prefixed routes with equivalent Ukrainian and English views. Proposed paths are /{locale}/services, /{locale}/services/{slug}, /{locale}/brief/{service_id}, /{locale}/standard and /{locale}/pricing, where locale is uk or en. Keep the same selected service when switching language. Never include draft field values in the URL.
+
+| Service ID | Slug | Demonstration | Acceptance check |
+|---|---|---|---|
+| SVC-01 | ai-audit | Dispatch time mistaken for delivery time | Show the failed claim, correction and repeat test. |
+| SVC-02 | business-assistant | Refund request under SOP §2 | Cite the supervisor rule, prepare escalation and perform zero writes. |
+| SVC-03 | ecommerce-automation | SKU-17, SKU-07, SKU-19 | Remove unsupported claims, block conflicts and ignore supplier commands. |
+
 ## 7. Later-Stage Candidates — Not MVP Commitments
 
 - Native Android application.
 - Native iOS application.
 - Offline-first document library and synchronization (pending Phase 3 research and feasibility decision).
-- Native Android and iOS apps.
 - Expanded authenticated workspaces or saved reading lists beyond the MVP private-feature baseline.
 - User annotations, bookmarks, and personal collections.
 - Advanced full-text search with relevance ranking.
@@ -141,11 +191,10 @@ Each candidate requires evidence of user value, architecture review, security as
 
 ## 8. Out of Scope for MVP
 
-Unless a later product decision justifies them, MVP excludes:
+The MVP includes a service catalog and a quote-based revenue model. It excludes the following:
 
-
-
-- Subscriptions, payments, and monetization.
+- In-site checkout, card data, payment collection, subscriptions, a paid download store and automated billing.
+- Public intake during private validation, unsolicited outreach, binding automated quotes and client file uploads.
 - Collaboration, comments, editing, or user-generated documents.
 - Public write API or repository write access.
 - Automatic changes to the canonical repository.
@@ -175,6 +224,13 @@ Unless a later product decision justifies them, MVP excludes:
 | FR-16 | Public portal | Must | Core portal/catalogue/document access is available without authentication. |
 | FR-17 | Private features | Must | Private features require authentication and authorization; details are defined in Phase 3. |
 | FR-18 | AI Chat | Must | Answers are grounded in retrieved sources, cite documents, disclose insufficient evidence, and cannot modify repository content. |
+| FR-19 | Compare services | Must | Three distinct offers are accessible anonymously in English and Ukrainian. Every card shows audience, inputs, output, exclusions, pricing basis and next action. |
+| FR-20 | Demonstrate scope | Must | Each service passes its §6.7 synthetic acceptance check. Examples carry a synthetic label and no unmeasured claim of customer success. |
+| FR-21 | Prepare a local brief | Must | All seven catalog fields survive preview and export. Empty required fields block export. Clearing removes in-memory values. No brief values appear in network traffic, URLs, logs or persistent browser storage. |
+| FR-22 | Explain the commercial boundary | Must | Visitors distinguish free documentation from one-time paid work. No checkout, subscription, fabricated price, delivery date or implied submission appears. |
+| FR-23 | Activate private intake | Conditional | Default off. When off, the submission action is absent and server requests are rejected. Enabling requires recorded owner approval and passing §14 release checks. |
+| FR-24 | Handle an inquiry | Conditional | After activation only, consent and minimal fields are required. Repeating the same submission yields a single receipt. Failure preserves the local draft for retry. No order or payment is created. |
+| FR-25 | Limit assistant actions | Must | AI Chat answers offer questions from the approved localized catalog with a citation or abstains. It cannot read briefs, contact buyers, set terms or place orders. |
 
 ## 10. Non-Functional Requirements
 
@@ -224,6 +280,16 @@ The following is a proposed application read model, not a replacement for the of
 - source_commit (optional provenance)
 - indexed_at (derived metadata)
 
+### Service offer
+- service_id, slug, catalog_version, locale, audience, outcome, inputs, deliverables, exclusions, pricing_basis, example, acceptance_test and action_state.
+- Service IDs are stable across languages. The approved service catalog supplies offer content. Do not assign DOC identifiers to marketing copy or ingest all working notes.
+- Service information for AI Chat must come from an explicitly approved version of the service catalog. If the approved source or translation is missing, abstain and show a fallback link.
+
+### Local brief and restricted inquiry
+- Local brief fields follow the [catalog template](Service_Catalog.md). Use in-memory state and explicit user export. Warn before leaving an unsaved draft. Do not attach files or contact data.
+- Future private inquiry fields are limited to a server-issued reference, service ID, version, language, sanitized summary, reply channel, consent version and timestamp, status and deletion deadline. No automatic import of the full local brief.
+- Only assigned staff may access an inquiry. Require negative tests for anonymous and cross-account reads. Keep quotes, inquiries and contact information out of search and retrieval caches.
+
 ### Layer
 - layer_id / canonical layer name
 - display_name
@@ -247,6 +313,7 @@ The following is a proposed application read model, not a replacement for the of
 - Constraint C-02: GPT, Gemini, and Copilot adapters are Draft in the inspected source.
 - Constraint C-03: Native Android/iOS implementation is not justified by repository evidence alone.
 - Constraint C-04: AI Chat and authenticated private features are approved for MVP scope, but implementation details and authorization boundaries remain subject to Phase 3 design. Billing, collaboration, and repository write access remain out of scope unless separately approved.
+- Constraint C-05: Commercial interest is unproven. No synthetic result may be presented as a customer outcome. Price points, engagement terms and live intake require separate validation.
 
 ## 13. Product Decisions — Owner Confirmed
 
@@ -260,6 +327,7 @@ The following is a proposed application read model, not a replacement for the of
 8. **Hosting:** Compare options in Phase 3; no hosting choice made yet.
 9. **Access model:** Public portal plus authenticated private features.
 10. **AI Chat:** Included in MVP from the start.
+11. **Service direction:** Start with AI system audits, business assistants and e-commerce automation. The detailed packaging and activation conditions remain proposals.
 
 ### Phase 3 Design Questions (not product-decision blockers)
 
@@ -268,6 +336,19 @@ The following is a proposed application read model, not a replacement for the of
 - Decide whether translated document bodies are maintained in-source or translated with review; do not silently claim full translation coverage.
 - Research Offline Mode/PWA and establish freshness, invalidation, and storage constraints.
 - Compare hosting, deployment, and merge-triggered synchronization options.
+- Map FR-19 through FR-25 to decisions on localized routing, approved catalog import, isolation of brief contents, private intake, retention, duplicate handling and rollback.
+- Confirm who handles each quote, what limits capacity and what stops acceptance of new work. Keep the public portal usable when intake is off.
+
+### Traceability for the next architecture review
+
+The [Phase 3 register at 5456da7](https://github.com/ASskerGarry/AI-Operating-Architecture-Standard/blob/5456da7df7e2851c3b1b8a845e68e75cbc355ec2/Product/AI-OS_Architecture_Decision_Register_DRAFT_0.1.0.md) references 0.1.1. Reconcile that branch before implementation. These are review assignments, not accepted decisions.
+
+| Requirements | Existing decision IDs | Proposed owner and verification |
+|---|---|---|
+| FR-19, FR-20, FR-22 | ADR-P3-012, ADR-P3-014 | Product checks six localized views for scope, pricing boundaries and consistent IDs. |
+| FR-21 | ADR-P3-002, ADR-P3-018 | QA checks local export, clearing and absence of draft content in network and storage. |
+| FR-23, FR-24 | ADR-P3-003, ADR-P3-008, ADR-P3-017, ADR-P3-018 | Engineering tests intake off, permission boundaries, idempotent retries, deletion and rollback. |
+| FR-25 | ADR-P3-010, ADR-P3-011, ADR-P3-012 | QA tests catalog revision citations, missing sources, refusal to submit and isolation from inquiries. |
 
 ## 14. Phase 2 Exit Criteria
 
@@ -282,7 +363,15 @@ Phase 2 is complete only when:
 - The content model respects existing AI-OS SSOT rules.
 - The product owner reviews and approves this specification.
 
-No implementation is authorized by this draft.
+### Commercial review and separate release conditions
+
+- **Phase 2 review:** verify all three bilingual service descriptions, exclusions, acceptance examples, quote model, deferred billing and the [validation plan](Product_Strategy.md). Record open objections before owner approval.
+- **Prototype review:** test the six localized service pages, exports, language switching, mobile and keyboard access. Inspect requests and storage for accidental brief disclosure. Verify no production writes under adversarial sample inputs.
+- **Evidence review:** report measured service comprehension, price signals and the editorial test separately. An unrun test is pending. Approval of one offer does not qualify another.
+- **Before live intake:** document recipient, capacity, reply process, retention and deletion, consent language and access permissions. Test revocation, duplicate requests, unauthorized reads, error recovery and the disabled state. Obtain explicit approval for the release.
+- **Rollback:** disable intake server-side, remove submission controls, preserve authorized pending requests according to retention rules and revert to local briefs. Keep access to the public standard independent of sales availability.
+
+No implementation or launch is authorized by this draft.
 
 ---
 
@@ -290,12 +379,12 @@ No implementation is authorized by this draft.
 
 | Field | Value |
 |---|---|
-| Version | 0.1.1 |
+| Version | 0.2.0 |
 | Status | Draft |
 | Owner | AI-OS Product |
-| Last Updated | 2026-11-24 |
+| Last Updated | 2026-12-23 |
 | Created date | 2026-11-24 |
-| Change Summary | Updated MVP scope with owner-confirmed decisions: bilingual, public Draft visibility, Web-first/Native-later, offline research, dual reading modes, merge-triggered freshness, public/private access, and AI Chat |
+| Change Summary | Extend 0.1.1 with three services, a quote-based model, bilingual examples, local briefing and separate intake activation. |
 
 ---
 
