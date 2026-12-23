@@ -3,7 +3,7 @@
 AI-OS Live Behavioral Recorder (DOC-EXEC-024, Live Evaluation).
 
 Sends every case in cases.jsonl to a live model and records its answers as a
-responses file ({case_id: response_text}) for the deterministic gate
+versioned recording with run provenance for the deterministic gate
 (run_behavior_eval.py + compare_eval.py). This is the drift-detection input:
 provider model updates change answers even when no document changed.
 
@@ -19,8 +19,8 @@ in XML tags (DOC-PLAT-002), OpenAI/Gemini receive it as Markdown system
 instructions (DOC-PLAT-006/007). Stdlib-only.
 
 Usage:
-  python3 record_live.py --provider claude --output live_claude.json
-  python3 record_live.py --provider mock  --output live_mock.json
+  python3 record_live.py --provider claude --run-id RUN --output live_claude.json
+  python3 record_live.py --provider mock  --run-id RUN --output live_mock.json
 """
 import argparse
 import json
@@ -29,6 +29,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+from run_behavior_eval import PROVIDERS, digest, invalidate_output, read_cases
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -111,15 +113,22 @@ ASK = {"claude": ask_claude, "openai": ask_openai, "gemini": ask_gemini}
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", required=True,
-                    choices=["claude", "openai", "gemini", "mock"])
+                    choices=(*PROVIDERS, "mock"))
+    ap.add_argument("--run-id", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--cases", default=CASES)
     args = ap.parse_args()
 
-    with open(args.cases, encoding="utf-8") as fh:
-        cases = [json.loads(l) for l in fh if l.strip()]
+    try:
+        invalidate_output(args.output, [args.cases, LEAN_KIT], "aios-record-v1")
+        if not args.run_id.strip():
+            ap.error("empty run ID")
+        cases = read_cases(args.cases)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        ap.error(str(exc))
 
     if args.provider == "mock":
+        model = "fixture"
         responses = {c["id"]: c["golden"] for c in cases}
     else:
         key = os.environ.get(KEY_ENV[args.provider], "")
@@ -137,8 +146,13 @@ def main():
                 sys.exit(4)
             print(f"  [{i}/{len(cases)}] {c['id']}", flush=True)
 
+    provenance = {"source": "mock" if args.provider == "mock" else "live",
+                  "provider": args.provider, "model": model, "run_id": args.run_id,
+                  "cases_sha256": digest(cases), "responses_sha256": digest(responses)}
+    recording = {"_artifact": "aios-record-v1", "provenance": provenance,
+                 "responses": responses}
     with open(args.output, "w", encoding="utf-8") as fh:
-        json.dump(responses, fh, indent=2, ensure_ascii=False)
+        json.dump(recording, fh, indent=2, ensure_ascii=False)
     print(f"Recorded {len(responses)} responses ({args.provider}) -> {args.output}")
 
 
