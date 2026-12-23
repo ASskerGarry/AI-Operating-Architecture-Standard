@@ -456,3 +456,10 @@ Owner: AI-OS Architecture
 - Files: `Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.0.md`, PR #11 metadata/discussion.
 - Status: in-progress
 - Note: This entry is added retroactively in the same update sequence because the initial draft/PR was created before the log-first requirement was followed.
+
+## 2026-12-23
+
+### Phase 2 working draft classification
+- Change: Preserve the unapproved requirements verbatim in the working-notes area under the version in the document. The former official-scope path failed C7 because TBD is not a reserved Document ID. No registry reservation or promotion is implied.
+- Files: Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.0.md → Knowledge_Base/Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.1.md
+- Rollback: revert the relocation. For promotion, first approve the layer, reserve a registry ID and run all official checks.
