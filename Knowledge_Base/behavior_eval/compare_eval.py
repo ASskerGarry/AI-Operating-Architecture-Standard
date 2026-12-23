@@ -28,9 +28,14 @@ def main():
     ap.add_argument("--spec", required=True)
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--candidate", required=True)
+    ap.add_argument("--reference-only", action="store_true",
+                    help="Compare reference fixtures instead of candidate metrics")
     args = ap.parse_args()
 
     spec, baseline, candidate = load(args.spec), load(args.baseline), load(args.candidate)
+    expected = "reference-only" if args.reference_only else "candidate"
+    if candidate.get("_mode") != expected:
+        ap.error(f"expected {expected} scores, rerun the scorer in that mode")
     max_drop = spec["regression"]["max_absolute_drop"]
     crit_drop = spec["regression"]["critical_max_absolute_drop"]
 
