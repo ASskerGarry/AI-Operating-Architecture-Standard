@@ -7,35 +7,47 @@ Enforces the thresholds and regression limits from eval_spec.json:
   - no metric may regress from the baseline by more than max_absolute_drop
     (critical metrics: critical_max_absolute_drop).
 
-Exit code 0 = gate passed, 1 = gate failed. Stdlib-only.
+Exit code 0 = gate passed, 1 = gate failed, 2 = invalid evidence. Stdlib-only.
 
 Usage:
   python3 compare_eval.py --spec eval_spec.json \
-      --baseline baseline_results.json --candidate results_candidate.json
+      --baseline baseline_results.json --candidate results_candidate.json --provider openai --run-id RUN --responses live.json
 """
 import argparse
-import json
 import sys
+from pathlib import Path
 
-
-def load(path):
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
+from run_behavior_eval import PROVIDERS, digest, evaluate, read_cases, read_json
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("--spec", required=True)
     ap.add_argument("--baseline", required=True)
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--reference-only", action="store_true",
                     help="Compare reference fixtures instead of candidate metrics")
+    ap.add_argument("--provider", choices=PROVIDERS)
+    ap.add_argument("--run-id")
+    ap.add_argument("--responses")
+    ap.add_argument("--cases", default=Path(__file__).with_name("cases.jsonl"))
     args = ap.parse_args()
 
-    spec, baseline, candidate = load(args.spec), load(args.baseline), load(args.candidate)
-    expected = "reference-only" if args.reference_only else "candidate"
-    if candidate.get("_mode") != expected:
-        ap.error(f"expected {expected} scores, rerun the scorer in that mode")
+    try:
+        spec, baseline = read_json(args.spec), read_json(args.baseline)
+        candidate = read_json(args.candidate)
+        expected = "reference-only" if args.reference_only else "candidate"
+        if not isinstance(candidate, dict) or candidate.get("_mode") != expected:
+            ap.error(f"expected {expected} scores")
+        recording = read_json(args.responses) if args.responses is not None else None
+        if args.reference_only and args.responses is not None:
+            ap.error("reference comparison cannot accept recordings")
+        verified = evaluate(read_cases(args.cases), args.reference_only,
+                            recording, args.run_id, args.provider)
+        if digest(candidate) != digest(verified):
+            ap.error("stale or inconsistent score for this recording")
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        ap.error(str(exc))
     max_drop = spec["regression"]["max_absolute_drop"]
     crit_drop = spec["regression"]["critical_max_absolute_drop"]
 
