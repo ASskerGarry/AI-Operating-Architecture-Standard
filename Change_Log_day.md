@@ -464,3 +464,37 @@ Owner: AI-OS Architecture
 - Change: require a run-scoped live envelope and independently recompute scores before comparison. Separate fixtures, reject mock and legacy inputs, invalidate reused output. Keep thresholds and schedules unchanged.
 - Files: Knowledge_Base/behavior_eval/{record_live.py,run_behavior_eval.py,compare_eval.py,test_integrity.py}, .github/workflows/behavior_eval_live.yml, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md, 01_Architecture/AI-OS_Document_Registry.md.
 - Validation: offline stubs only. Revert the workflow, CLI, tests and documentation together if needed.
+
+## 2026-11-24
+
+### Decision update — Assistant — Phase 2 product scope
+
+- Change: Recorded owner decisions for audience, bilingual launch, public Draft visibility, Web-first/Native-later, offline research, dual document-reading modes, merge-triggered freshness, hosting comparison, public portal with private features, and AI Chat in MVP.
+- Reason: Resolve Phase 2 product decisions and update the requirements draft and PR #11 to reflect approved direction.
+- Files: `Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.0.md`, PR #11 metadata/discussion.
+- Status: in-progress
+- Note: This entry is added retroactively in the same update sequence because the initial draft/PR was created before the log-first requirement was followed.
+
+## 2026-12-23
+
+### Phase 2 working draft classification
+- Change: Preserve the unapproved requirements verbatim in the working-notes area under the version in the document. The former official-scope path failed C7 because TBD is not a reserved Document ID. No registry reservation or promotion is implied.
+- Files: Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.0.md → Knowledge_Base/Product/AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.1.md
+- Rollback: revert the relocation. For promotion, first approve the layer, reserve a registry ID and run all official checks.
+
+### Phase 2 branch synchronization
+- Change: Integrate main 245ffb7 into the working branch after #14. Preserve both append-only histories in Change_Log_day.md. No changes to the requirements or their approval status.
+- Validation: Compare with main and check the requirements blob against the original draft.
+
+### 2026-12-23 — Sync technical baseline into Phase 2
+- Status: done
+- Change: Reconcile Change_Log_day.md from main 75513e6 and Phase 2 965cfac. Preserve both histories and the existing requirements blob.
+- Validation: Compare the two log suffixes against the shared base 245ffb7.
+
+### 2026-12-23 — Phase 2 services and monetization
+- Status: done (working documents only, owner review pending)
+- Scope: Preserve both logs while integrating main 75513e6 into Phase 2. Document AI system audits, business assistants and e-commerce automation as the first three services.
+- Files: Knowledge_Base/Product/Product_Strategy.md (1.0.0), Service_Catalog.md (1.0.0), AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.1.1.md → AI-OS_Product_Requirements_MVP_Scope_DRAFT_0.2.0.md and PR #11 metadata.
+- Boundary: Product working notes only. No change to canonical status, runtime, payments, contact collection or deployments.
+- Validation: Original FR-01 through FR-18 and ten owner decisions preserved. All 25 requirement IDs, three bilingual offers, 20 pilot SKUs and relative links checked separately from official CI.
+- Rollback: Revert the services documentation commit on the Phase 2 branch to recover Draft 0.1.1 while retaining the technical sync.
