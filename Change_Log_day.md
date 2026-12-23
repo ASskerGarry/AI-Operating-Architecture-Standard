@@ -458,3 +458,9 @@ Owner: AI-OS Architecture
 - Change: Fail on incomplete provider recordings and legacy error markers. Preserve pipeline failure codes and separate candidate and reference comparisons.
 - Files: Knowledge_Base/behavior_eval/{record_live.py,run_behavior_eval.py,compare_eval.py,test_integrity.py}, .github/workflows/{behavior_eval.yml,behavior_eval_live.yml}, .github/copilot-instructions.md, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md.
 - Validation: offline provider stub, negative scorer tests and pipeline simulation. No provider credentials needed.
+
+### 2026-12-23 — Bind evaluation evidence to the recording and run
+- Reproduction on 245ffb7: a mock recording passed as candidate and a failed score left a reusable PASS.
+- Change: require a run-scoped live envelope and independently recompute scores before comparison. Separate fixtures, reject mock and legacy inputs, invalidate reused output. Keep thresholds and schedules unchanged.
+- Files: Knowledge_Base/behavior_eval/{record_live.py,run_behavior_eval.py,compare_eval.py,test_integrity.py}, .github/workflows/behavior_eval_live.yml, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md, 01_Architecture/AI-OS_Document_Registry.md.
+- Validation: offline stubs only. Revert the workflow, CLI, tests and documentation together if needed.

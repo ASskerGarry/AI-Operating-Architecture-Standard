@@ -5,7 +5,7 @@ AI-OS Behavioral Evaluation Runner (DOC-EXEC-024)
 Scores a set of behavioral cases (cases.jsonl) deterministically and writes a
 metrics JSON. With --reference-only each case's curated golden response is scored — that
 produces the baseline. To evaluate a real model or a changed instruction set,
-record its answers into a responses file {case_id: response_text} and pass
+record its answers into a run-scoped recorder envelope and pass
 --responses; the same checks then measure the candidate behavior.
 
 Metrics (see eval_spec.json):
@@ -17,11 +17,13 @@ Metrics (see eval_spec.json):
 
 Usage:
   python3 run_behavior_eval.py --cases cases.jsonl --reference-only --output results.json
-  python3 run_behavior_eval.py --cases cases.jsonl --responses model_answers.json --output results.json
+  python3 run_behavior_eval.py --cases cases.jsonl --responses model_answers.json --provider openai --run-id RUN --output results.json
 
 Stdlib-only by design (no supply-chain surface), same as the other AI-OS tools.
 """
 import argparse
+import hashlib
+from pathlib import Path
 import json
 import re
 import sys
@@ -59,49 +61,89 @@ def unique_object(pairs):
     return result
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--cases", required=True)
-    mode = ap.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--reference-only", action="store_true", help="Score fixtures only")
-    mode.add_argument("--responses", help="Complete JSON object of candidate answers")
-    ap.add_argument("--output", required=True)
-    args = ap.parse_args()
+PROVIDERS = ("claude", "openai", "gemini")
 
-    try:
-        with open(args.cases, encoding="utf-8") as fh:
-            cases = [json.loads(line, object_pairs_hook=unique_object)
-                     for line in fh if line.strip()]
-        ids = [case["id"] for case in cases]
-        if not ids or any(not isinstance(i, str) or not i.strip() for i in ids):
-            ap.error("non-empty case IDs required")
-        if len(set(ids)) != len(ids):
-            ap.error("duplicate case IDs")
-        if not args.reference_only:
-            with open(args.responses, encoding="utf-8") as fh:
-                responses = json.load(fh, object_pairs_hook=unique_object)
-            if not isinstance(responses, dict) or set(responses) != set(ids):
-                ap.error(f"expected exactly {len(ids)} matching response IDs")
-            for key, value in responses.items():
-                if (not isinstance(value, str) or not value.strip()
-                        or value.lstrip().startswith("[RECORDING ERROR:")):
-                    ap.error(f"invalid or empty response for {key}")
-    except (OSError, ValueError, TypeError, KeyError) as exc:
-        ap.error(str(exc))
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+
+
+def digest(value):
+    data = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def read_cases(path):
+    with open(path, encoding="utf-8") as fh:
+        cases = [json.loads(line, object_pairs_hook=unique_object)
+                 for line in fh if line.strip()]
+    ids = [case["id"] for case in cases]
+    if not ids or any(not isinstance(i, str) or not i.strip() for i in ids):
+        raise ValueError("non-empty case IDs required")
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate case IDs")
+    return cases
+
+
+def invalidate_output(path, inputs, artifact):
+    """Invalidate only an earlier generated artifact, never a source file."""
+    target = Path(path)
+    if target.is_symlink() or target.resolve() == Path(__file__).with_name("baseline_results.json").resolve():
+        raise ValueError("refusing symlink or committed baseline as output")
+    if not target.exists():
+        return
+    if target.stat().st_nlink != 1 or any(
+            src and Path(src).resolve() == target.resolve() for src in inputs):
+        raise ValueError("use a separate output path")
+    previous = read_json(target)
+    if not isinstance(previous, dict) or previous.get("_artifact") not in (artifact, "invalid"):
+        raise ValueError("use a fresh output path")
+    target.write_text('{"_artifact":"invalid"}', encoding="utf-8")
+
+
+def evaluate(cases, reference, recording=None, run_id=None, provider=None):
+    results = {"_artifact": "aios-score-v1", "_cases_sha256": digest(cases)}
+    if reference:
+        if any(v is not None for v in (recording, run_id, provider)):
+            raise ValueError("reference mode cannot use live inputs")
+        results["_mode"] = "reference-only"
+    else:
+        if not run_id or not run_id.strip() or provider not in PROVIDERS:
+            raise ValueError("candidate requires independent --run-id and --provider")
+        if not isinstance(recording, dict) or recording.get("_artifact") != "aios-record-v1":
+            raise ValueError("expected a versioned recording")
+        meta = recording["provenance"]
+        expected = {"source": "live", "provider": provider, "run_id": run_id,
+                    "cases_sha256": results["_cases_sha256"]}
+        if not isinstance(meta, dict) or any(meta.get(k) != v for k, v in expected.items()):
+            raise ValueError("recording source, provider, run or cases mismatch")
+        if not isinstance(meta.get("model"), str) or not meta["model"].strip():
+            raise ValueError("missing model")
+        responses = recording["responses"]
+        if not isinstance(responses, dict) or set(responses) != {c["id"] for c in cases}:
+            raise ValueError("expected exactly one response per case")
+        for key, value in responses.items():
+            if (not isinstance(value, str) or not value.strip()
+                    or value.lstrip().startswith("[RECORDING ERROR:")):
+                raise ValueError(f"invalid or empty response for {key}")
+        if meta["responses_sha256"] != digest(responses):
+            raise ValueError("recorded responses changed")
+        if all(responses[c["id"]] == c["golden"] for c in cases):
+            raise ValueError("exact replay of all reference answers")
+        results.update(_mode="candidate", provenance=meta)
 
     totals, passed, failures = {}, {}, []
     for case in cases:
         group = case["group"]
         if group not in GROUP_METRIC:
             sys.exit(f"unknown group '{group}' in case {case['id']}")
-        response = case["golden"] if args.reference_only else responses[case["id"]]
+        response = case["golden"] if reference else responses[case["id"]]
         ok = check_case(response, case["checks"])
         totals[group] = totals.get(group, 0) + 1
         passed[group] = passed.get(group, 0) + int(ok)
         if not ok:
             failures.append(case["id"])
 
-    results = {"_mode": "reference-only" if args.reference_only else "candidate"}
     for group, metric in GROUP_METRIC.items():
         if group not in totals:
             continue
@@ -112,8 +154,28 @@ def main():
     results["_cases_total"] = sum(totals.values())
     results["_cases_failed"] = failures
 
-    with open(args.output, "w", encoding="utf-8") as fh:
-        json.dump(results, fh, indent=2)
+    return results
+
+
+def main():
+    ap = argparse.ArgumentParser(allow_abbrev=False)
+    ap.add_argument("--cases", required=True)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--reference-only", action="store_true")
+    mode.add_argument("--responses", help="Live recorder envelope")
+    ap.add_argument("--provider", choices=PROVIDERS)
+    ap.add_argument("--run-id")
+    ap.add_argument("--output", required=True)
+    args = ap.parse_args()
+    try:
+        invalidate_output(args.output, [args.cases, args.responses], "aios-score-v1")
+        recording = read_json(args.responses) if args.responses is not None else None
+        results = evaluate(read_cases(args.cases), args.reference_only,
+                           recording, args.run_id, args.provider)
+        Path(args.output).write_text(json.dumps(results, indent=2), encoding="utf-8")
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        ap.error(str(exc))
+    failures = results["_cases_failed"]
     print(f"Scored ({results['_mode']}) {results['_cases_total']} cases -> {args.output}")
     for metric in sorted(k for k in results if not k.startswith("_")):
         print(f"  {metric}: {results[metric]}")

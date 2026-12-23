@@ -36,9 +36,10 @@ jobs:
           FAILED=""
           RAN=""
           for P in claude openai gemini; do
+            RUN_ID="${GITHUB_SHA}:${GITHUB_RUN_ID}:${GITHUB_RUN_ATTEMPT}:$P"
             echo "=== provider: $P"
             set +e
-            python3 $B/record_live.py --provider $P --output $B/live_$P.json
+            python3 $B/record_live.py --provider "$P" --run-id "$RUN_ID" --output $B/live_$P.json
             RC=$?
             set -e
             if [ "$RC" = "3" ]; then
@@ -49,18 +50,21 @@ jobs:
               continue
             fi
             RAN="$RAN $P"
-            if ! python3 $B/run_behavior_eval.py --cases $B/cases.jsonl \
+            if ! python3 $B/run_behavior_eval.py --provider "$P" --run-id "$RUN_ID" --cases $B/cases.jsonl \
               --responses $B/live_$P.json --output $B/results_$P.json | tee $B/score_$P.txt; then
               FAILED="$FAILED $P(scoring)"
               continue
             fi
             set +e
-            python3 $B/compare_eval.py --spec $B/eval_spec.json \
+            python3 $B/compare_eval.py --provider "$P" --run-id "$RUN_ID" --responses $B/live_$P.json --spec $B/eval_spec.json \
               --baseline $B/baseline_results.json \
               --candidate $B/results_$P.json | tee $B/gate_$P.txt
             GC=$?
             set -e
-            if [ "$GC" != "0" ]; then
+            if [ "$GC" -gt 1 ]; then
+              FAILED="$FAILED $P(invalid-evidence)"
+              continue
+            elif [ "$GC" = "1" ]; then
               FAILED="$FAILED $P"
               gh issue create \
                 --title "Behavioral drift detected: $P ($(date -u +%Y-%m-%d))" \
@@ -69,7 +73,7 @@ jobs:
           done
           [ -n "$RAN" ] || echo "::warning::No provider keys configured — live evaluation did not run."
           if [ -n "$FAILED" ]; then
-            echo "::error::Behavioral drift detected for:$FAILED (issues opened)"
+            echo "::error::Live evaluation failed for:$FAILED"
             exit 1
           fi
 
