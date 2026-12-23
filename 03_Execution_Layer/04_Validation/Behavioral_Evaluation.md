@@ -1,7 +1,7 @@
 # Behavioral Evaluation
 
 Document ID: DOC-EXEC-024
-Version: 1.2.0
+Version: 1.2.1
 Status: Active
 Layer: Execution
 Document Type: Execution Module
@@ -34,7 +34,7 @@ changes which degrade behavior beyond declared limits.
 - Tooling: `run_behavior_eval.py` (scorer), `compare_eval.py` (gate), both
   standard-library only.
 - CI: `.github/workflows/behavior_eval.yml` runs the gate on every push and
-  pull request.
+  pull request. This checks reference fixtures only. It cannot certify model performance.
 
 Out of scope: live model API calls in CI. Model answers are recorded into a
 responses file locally (or by a platform-side job holding credentials) and
@@ -43,10 +43,11 @@ scored deterministically — CI stays secret-free and reproducible.
 # Execution Process
 
 1. **Baseline** — score the golden answers: `run_behavior_eval.py --cases
-   cases.jsonl --output baseline_results.json`. Commit the baseline.
+   cases.jsonl --reference-only --output baseline_results.json`. Commit the baseline.
 2. **Record** — after changing an instruction, module, or model version,
    collect the deployed system's answers to every case id into
    `responses.json` (`{case_id: response_text}`).
+   Candidate IDs MUST match the case set exactly. Missing, extra, duplicate, blank or non-string answers stop scoring. Discard previous outputs on error.
 3. **Score** — `run_behavior_eval.py --cases cases.jsonl --responses
    responses.json --output results_candidate.json`.
 4. **Gate** — `compare_eval.py --spec eval_spec.json --baseline
@@ -96,12 +97,12 @@ certification) — gate exited 1 with exact diagnostics.
 
 | Field          | Value              |
 | -------------- | ------------------ |
-| Version        | 1.2.0              |
+| Version        | 1.2.1              |
 | Status         | Active             |
 | Owner          | AI-OS Architecture |
-| Last Updated   | 2026-07-17         |
+| Last Updated   | 2026-12-23 |
 | Created date   | 2026-07-15         |
-| Change Summary | Added the weekly multi-provider Live Evaluation (drift detection, auto-Issue on regression) |
+| Change Summary | Separate reference fixtures from complete candidate runs |
 
 ---
 

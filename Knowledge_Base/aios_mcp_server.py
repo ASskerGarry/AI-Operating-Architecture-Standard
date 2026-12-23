@@ -71,7 +71,7 @@ def resolve_root(argv):
 ROOT = resolve_root(sys.argv)
 SKIP_PREFIXES = ("Knowledge_Base", "Archive")
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_INFO = {"name": "aios-mcp-server", "version": "1.0.0"}
+SERVER_INFO = {"name": "aios-mcp-server", "version": "1.1.0"}
 REGISTRY_PATH = "01_Architecture/AI-OS_Document_Registry.md"
 
 

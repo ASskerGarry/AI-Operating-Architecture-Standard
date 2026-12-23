@@ -1,6 +1,6 @@
 # Claude Adapter
 
-Version: 1.0.2
+Version: 1.0.3
 Status: Active
 Layer: Platform
 Document Type: Platform Adapter
@@ -73,7 +73,7 @@ This adapter governs the following Claude-specific assets:
 
 | Asset | Location | Instantiates | Status |
 | ----- | -------- | ------------ | ------ |
-| Prompt Generator Skill | `04_Platforms/Claude/prompt-generator.skill.md` | Generate (DOC-EXEC-014) for the Prompt Engineering capability (DOC-CAPA-011) | Draft |
+| Prompt Generator Skill | `04_Platforms/Claude/prompt-generator.skill.md` | Generate (DOC-EXEC-014) for the Prompt Engineering capability (DOC-CAPA-011) | Active |
 
 The Prompt Generator Skill is the production-ready Claude instantiation of the Generate execution process for prompt authoring. It supersedes the two external `promptgeneratormax` drafts (v3 and v4); **v4 is carried forward as the reference, v3 is deprecated.** When the Reasoning Patterns library is introduced (project analysis, Idea 3), the Skill's inline technique descriptions (Context Stack, ReAct, Batch Processing) SHALL be replaced by references to that library (DP-001).
 
@@ -93,12 +93,12 @@ The Prompt Generator Skill is the production-ready Claude instantiation of the G
 
 | Field          | Value              |
 | -------------- | ------------------ |
-| Version        | 1.0.2              |
+| Version        | 1.0.3              |
 | Status         | Active              |
 | Owner          | AI-OS Architecture |
-| Last Updated   | 2026-07-14         |
+| Last Updated   | 2026-12-23 |
 | Created date   | 2026-07-13         |
-| Change Summary | Promoted to Active after Quality Gate review |
+| Change Summary | Match the registered Active Prompt Generator status |
 
 ---
 

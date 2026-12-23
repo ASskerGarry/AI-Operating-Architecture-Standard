@@ -19,13 +19,13 @@ Run both gates locally and include the results in the PR description:
 
 ```bash
 python3 Knowledge_Base/validate_aios.py .          # expect: TOTAL FLAGGED ITEMS: 0
-python3 Knowledge_Base/behavior_eval/run_behavior_eval.py \
+python3 Knowledge_Base/behavior_eval/run_behavior_eval.py --reference-only \
   --cases Knowledge_Base/behavior_eval/cases.jsonl \
-  --output Knowledge_Base/behavior_eval/results_candidate.json
+  --output Knowledge_Base/behavior_eval/results_reference.json
 python3 Knowledge_Base/behavior_eval/compare_eval.py \
   --spec Knowledge_Base/behavior_eval/eval_spec.json \
   --baseline Knowledge_Base/behavior_eval/baseline_results.json \
-  --candidate Knowledge_Base/behavior_eval/results_candidate.json
+  --candidate Knowledge_Base/behavior_eval/results_reference.json
 python3 Knowledge_Base/check_kit_size.py           # FinOps size gate
 ```
 
