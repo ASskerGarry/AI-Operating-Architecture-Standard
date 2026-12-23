@@ -52,7 +52,7 @@ class Integrity(unittest.TestCase):
         for payload in ["{}", "[]", "{", json.dumps(partial),
                         json.dumps(dict(self.answers, extra="x")),
                         raw[:-1] + ', ' + json.dumps(key) + ': "repeat"}',
-                        *(json.dumps({**self.answers, key: v}) for v in [None, 1, "  "])]:
+                        *(json.dumps({**self.answers, key: v}) for v in [None, 1, "  ", "[RECORDING ERROR: timed out]"])]:
             self.score(payload)
 
     def test_wrong_answer_is_scored(self):
@@ -75,3 +75,27 @@ class Integrity(unittest.TestCase):
         self.assertEqual(result["protocolVersion"], "2025-06-18")
         for expected in [package["project"], manifest, manifest["packages"][0]]:
             self.assertEqual(result["serverInfo"]["version"], expected["version"])
+
+    def test_reference_cannot_pass_as_candidate(self):
+        self.score(reference=True, valid=True)
+        run = subprocess.run([sys.executable, HERE / "compare_eval.py",
+                              "--candidate", self.path / "score.json",
+                              "--baseline", HERE / "baseline_results.json",
+                              "--spec", HERE / "eval_spec.json"],
+                             capture_output=True, text=True, timeout=10)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("expected candidate", run.stderr)
+
+    def test_provider_failure_aborts_recording(self):
+        from unittest.mock import Mock, patch
+        import record_live
+        out = self.path / "recording.json"
+        fake = Mock(side_effect=["valid", TimeoutError()])
+        with patch.dict(record_live.ASK, {"openai": fake}), \
+                patch.dict(record_live.os.environ, {"OPENAI_API_KEY": "offline-stub"}), \
+                patch.object(sys, "argv", ["recorder", "--provider", "openai",
+                                           "--output", str(out)]), \
+                self.assertRaises(SystemExit) as error:
+            record_live.main()
+        self.assertEqual(error.exception.code, 4)
+        self.assertFalse(out.exists())

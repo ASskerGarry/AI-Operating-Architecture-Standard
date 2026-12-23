@@ -83,7 +83,8 @@ def main():
             if not isinstance(responses, dict) or set(responses) != set(ids):
                 ap.error(f"expected exactly {len(ids)} matching response IDs")
             for key, value in responses.items():
-                if not isinstance(value, str) or not value.strip():
+                if (not isinstance(value, str) or not value.strip()
+                        or value.lstrip().startswith("[RECORDING ERROR:")):
                     ap.error(f"invalid or empty response for {key}")
     except (OSError, ValueError, TypeError, KeyError) as exc:
         ap.error(str(exc))

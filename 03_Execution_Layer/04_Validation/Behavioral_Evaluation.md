@@ -43,7 +43,7 @@ scored deterministically — CI stays secret-free and reproducible.
 # Execution Process
 
 1. **Baseline** — score the golden answers: `run_behavior_eval.py --cases
-   cases.jsonl --reference-only --output baseline_results.json`. Commit the baseline.
+   cases.jsonl --reference-only --output baseline_results.json`. Commit the baseline. Use `compare_eval.py --reference-only` for fixture comparisons. Candidate comparisons reject reference results.
 2. **Record** — after changing an instruction, module, or model version,
    collect the deployed system's answers to every case id into
    `responses.json` (`{case_id: response_text}`).

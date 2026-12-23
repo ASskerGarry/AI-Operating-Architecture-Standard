@@ -31,6 +31,7 @@ jobs:
 
       - name: Record, score and gate each configured provider
         run: |
+          set -o pipefail
           B=Knowledge_Base/behavior_eval
           FAILED=""
           RAN=""
@@ -48,8 +49,11 @@ jobs:
               continue
             fi
             RAN="$RAN $P"
-            python3 $B/run_behavior_eval.py --cases $B/cases.jsonl \
-              --responses $B/live_$P.json --output $B/results_$P.json | tee $B/score_$P.txt
+            if ! python3 $B/run_behavior_eval.py --cases $B/cases.jsonl \
+              --responses $B/live_$P.json --output $B/results_$P.json | tee $B/score_$P.txt; then
+              FAILED="$FAILED $P(scoring)"
+              continue
+            fi
             set +e
             python3 $B/compare_eval.py --spec $B/eval_spec.json \
               --baseline $B/baseline_results.json \

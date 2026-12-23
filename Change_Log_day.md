@@ -453,3 +453,8 @@ Owner: AI-OS Architecture
 - Change: Separate explicit reference scoring from complete candidate runs. Add offline regression tests and label CI output. Align MCP identity, Claude skill status and registry. Prefer source checkout until distribution is verified.
 - Files: Knowledge_Base/behavior_eval/{run_behavior_eval.py,test_integrity.py}, Knowledge_Base/aios_mcp_server.py, .github/{workflows/behavior_eval.yml,copilot-instructions.md}, README.md, 01_Architecture/AI-OS_Document_Registry.md, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md, 04_Platforms/{Claude_Adapter.md,AIOS_MCP_Server.md}.
 - Rollback: revert this change set together. Do not treat reference scores as evidence of model performance.
+
+### Live scoring safeguards
+- Change: Fail on incomplete provider recordings and legacy error markers. Preserve pipeline failure codes and separate candidate and reference comparisons.
+- Files: Knowledge_Base/behavior_eval/{record_live.py,run_behavior_eval.py,compare_eval.py,test_integrity.py}, .github/workflows/{behavior_eval.yml,behavior_eval_live.yml}, .github/copilot-instructions.md, 03_Execution_Layer/04_Validation/Behavioral_Evaluation.md.
+- Validation: offline provider stub, negative scorer tests and pipeline simulation. No provider credentials needed.

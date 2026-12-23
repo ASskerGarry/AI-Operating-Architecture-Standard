@@ -22,7 +22,7 @@ python3 Knowledge_Base/validate_aios.py .          # expect: TOTAL FLAGGED ITEMS
 python3 Knowledge_Base/behavior_eval/run_behavior_eval.py --reference-only \
   --cases Knowledge_Base/behavior_eval/cases.jsonl \
   --output Knowledge_Base/behavior_eval/results_reference.json
-python3 Knowledge_Base/behavior_eval/compare_eval.py \
+python3 Knowledge_Base/behavior_eval/compare_eval.py --reference-only \
   --spec Knowledge_Base/behavior_eval/eval_spec.json \
   --baseline Knowledge_Base/behavior_eval/baseline_results.json \
   --candidate Knowledge_Base/behavior_eval/results_reference.json
